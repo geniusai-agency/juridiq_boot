@@ -1,0 +1,325 @@
+openapi: 3.0.3
+info:
+  title: Juridiq Bot REST API
+  description: |
+    API REST para automação e consulta de processos judiciais no portal Juridiq via Playwright.
+    Permite efetuar buscas por Número de Processo, Nome da Parte, Responsável, Código, Tribunal ou Parceiro.
+  version: 1.0.0
+  contact:
+    name: Suporte Juridiq Bot
+servers:
+  - url: http://localhost:8000
+    description: Servidor Local de Desenvolvimento
+tags:
+  - name: Geral
+    description: Endpoints de boas-vindas, informações do serviço e links para documentação interativa.
+  - name: Bot & Navegador
+    description: Endpoints de monitoramento de saúde do Playwright e estado da sessão.
+  - name: Busca de Processos
+    description: Endpoints HTTP GET e POST para consultar processos judiciais no portal Juridiq.
+
+paths:
+  /:
+    get:
+      tags:
+        - Geral
+      summary: Página Inicial da API
+      description: Retorna o status geral do serviço REST e referências para a documentação Swagger.
+      operationId: read_root__get
+      responses:
+        '200':
+          description: Resposta com status do serviço e exemplos de uso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RootResponse'
+
+  /status:
+    get:
+      tags:
+        - Bot & Navegador
+      summary: Verificar Saúde do Bot e Navegador
+      description: Informa se o bot Playwright está em execução com sessão ativa e qual a URL atual no navegador.
+      operationId: check_status_status_get
+      responses:
+        '200':
+          description: Estado atual da instância do navegador e sessão.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /buscar:
+    post:
+      tags:
+        - Busca de Processos
+      summary: Buscar Processos por Termo (POST JSON)
+      description: |
+        Recebe um termo de busca no corpo JSON da requisição (Número de Processo, Nome da Parte, Responsável, Código, Tribunal ou Parceiro).
+        Executa a navegação na aba ativa e retorna a lista de processos encontrados.
+      operationId: buscar_processo_post_buscar_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: Busca realizada com sucesso. Retorna lista de processos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          description: Parâmetro de busca inválido ou ausente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Erro interno ao executar a automação no bot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags:
+        - Busca de Processos
+      summary: Buscar Processos por Termo (GET Query Params)
+      description: |
+        Endpoint HTTP GET alternativo para efetuar buscas enviando parâmetros via Query String na URL.
+      operationId: buscar_processo_get_buscar_get
+      parameters:
+        - name: numero
+          in: query
+          required: false
+          description: Número do processo judicial
+          schema:
+            type: string
+            example: "0000603-15.2026.5.05.0611"
+        - name: nome
+          in: query
+          required: false
+          description: Nome da parte no filtro de Parte
+          schema:
+            type: string
+            example: "Sirleis Santos Santana"
+        - name: responsavel
+          in: query
+          required: false
+          description: Nome do responsável cadastrado
+          schema:
+            type: string
+            example: "Denice Pinheiro"
+        - name: codigo
+          in: query
+          required: false
+          description: Código interno do processo
+          schema:
+            type: string
+            example: "12345"
+        - name: tribunal
+          in: query
+          required: false
+          description: Nome ou sigla do tribunal
+          schema:
+            type: string
+            example: "TJBA"
+        - name: parceiro
+          in: query
+          required: false
+          description: Nome do parceiro associado
+          schema:
+            type: string
+            example: "Nome do Parceiro"
+        - name: termo
+          in: query
+          required: false
+          description: Termo de busca geral
+          schema:
+            type: string
+        - name: query
+          in: query
+          required: false
+          description: Query de busca genérica
+          schema:
+            type: string
+        - name: headless
+          in: query
+          required: false
+          description: Exibir janela do navegador visível (False por padrão)
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Busca realizada com sucesso. Retorna lista de processos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          description: Parâmetro de busca inválido ou ausente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Erro interno ao executar a automação no bot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    SearchRequest:
+      type: object
+      title: SearchRequest
+      properties:
+        numero_processo:
+          type: string
+          description: Número do processo judicial
+          example: "0000603-15.2026.5.05.0611"
+        nome:
+          type: string
+          description: Nome da parte no filtro de Parte
+          example: "Sirleis Santos Santana"
+        responsavel:
+          type: string
+          description: Nome do responsável cadastrado
+          example: "Denice Pinheiro"
+        codigo:
+          type: string
+          description: Código interno do processo
+          example: "12345"
+        tribunal:
+          type: string
+          description: Nome ou sigla do tribunal
+          example: "TJBA"
+        parceiro:
+          type: string
+          description: Nome do parceiro associado
+          example: "Nome do Parceiro"
+        termo:
+          type: string
+          description: Termo de busca geral
+          example: "Sirleis Santos Santana"
+        query:
+          type: string
+          description: Query de busca genérica
+          example: "Sirleis Santos Santana"
+        headless:
+          type: boolean
+          description: Exibir janela do navegador visível (False = visível, True = oculta)
+          default: false
+        force_login:
+          type: boolean
+          description: Forçar renovação da sessão de login
+          default: false
+
+    ProcessoItem:
+      type: object
+      title: ProcessoItem
+      properties:
+        status:
+          type: string
+          description: Status ou identificação extraída do processo
+          example: "0000603-15.2026.5.05.0611"
+        partes:
+          type: string
+          description: Nome das partes envolvidas ou detalhes do polo
+          example: "Sirleis Santos Santana x Empresa Exemplo S.A."
+        ultima_movimentacao:
+          type: string
+          description: Última movimentação ou partes
+          example: "Juntada de Petição de Manifestação"
+        resumo:
+          type: string
+          description: Resumo tabular consolidado com dados do processo
+          example: "Processo: 0000603-15.2026.5.05.0611 | Partes: Sirleis Santos Santana"
+
+    SearchResponse:
+      type: object
+      title: SearchResponse
+      required:
+        - success
+        - query
+        - tipo_busca
+        - total_encontrados
+        - processos
+      properties:
+        success:
+          type: boolean
+          description: Indica se a busca foi realizada com sucesso
+          example: true
+        query:
+          type: string
+          description: Termo utilizado para executar a busca
+          example: "Sirleis Santos Santana"
+        tipo_busca:
+          type: string
+          description: Tipo de filtro selecionado ou detectado ('parte', 'responsavel', 'codigo', 'tribunal', 'parceiro', 'autodetect')
+          example: "parte"
+        total_encontrados:
+          type: integer
+          description: Quantidade total de processos encontrados na tabela
+          example: 1
+        processos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcessoItem'
+
+    StatusResponse:
+      type: object
+      title: StatusResponse
+      required:
+        - status
+        - browser_active
+      properties:
+        status:
+          type: string
+          description: Status de saúde da API
+          example: "ok"
+        browser_active:
+          type: boolean
+          description: Indica se a instância do navegador Playwright está ativa
+          example: true
+        current_url:
+          type: string
+          description: URL ativa na aba aberta do navegador
+          example: "https://dashboard.juridiq.com.br/law-suits"
+
+    RootResponse:
+      type: object
+      title: RootResponse
+      required:
+        - status
+        - service
+        - docs_url
+        - usage_example
+      properties:
+        status:
+          type: string
+          example: "online"
+        service:
+          type: string
+          example: "Juridiq Bot API"
+        docs_url:
+          type: string
+          example: "/docs"
+        usage_example:
+          type: object
+
+    ErrorResponse:
+      type: object
+      title: ErrorResponse
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          description: Descrição detalhada da falha ou erro ocorrido
+          example: "Forneça pelo menos um parâmetro válido para busca."
