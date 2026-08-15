@@ -1,62 +1,210 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Juridiq Bot REST API
-  description: |
-    API REST para automação e consulta de processos judiciais no portal Juridiq via Playwright.
-    Permite efetuar buscas por Número de Processo, Nome da Parte, Responsável, Código, Tribunal ou Parceiro.
+  description: "\n# ⚖️ Juridiq Bot REST API - Swagger / OpenAPI Documentation\n\n\
+    API HTTP de Automação e Busca de Processos no portal **Juridiq**.\n\n## \U0001F680\
+    \ Funcionalidades Principais\n- **Busca por Múltiplos Filtros**: Pesquise por\
+    \ Número do Processo, Nome da Parte, Responsável, Código, Tribunal ou Parceiro.\n\
+    - **Automação de Navegador (Playwright)**: Utiliza sessão persistente com suporte\
+    \ a modo visível ou headless.\n- **Interface Interativa Swagger UI**: Explore\
+    \ os endpoints e teste as requisições em tempo real através do `/docs`.\n\n##\
+    \ \U0001F4CC Documentação Interativa\n- **Swagger UI**: [`/docs`](/docs)\n- **ReDoc**:\
+    \ [`/redoc`](/redoc)\n- **OpenAPI Schema (JSON)**: [`/openapi.json`](/openapi.json)\n\
+    \    "
   version: 1.0.0
-  contact:
-    name: Suporte Juridiq Bot
-servers:
-  - url: http://localhost:8000
-    description: Servidor Local de Desenvolvimento
-tags:
-  - name: Geral
-    description: Endpoints de boas-vindas, informações do serviço e links para documentação interativa.
-  - name: Bot & Navegador
-    description: Endpoints de monitoramento de saúde do Playwright e estado da sessão.
-  - name: Busca de Processos
-    description: Endpoints HTTP GET e POST para consultar processos judiciais no portal Juridiq.
-
 paths:
   /:
     get:
       tags:
-        - Geral
+      - Geral
       summary: Página Inicial da API
-      description: Retorna o status geral do serviço REST e referências para a documentação Swagger.
+      description: Retorna o status geral do serviço REST e referências para a documentação
+        Swagger.
       operationId: read_root__get
       responses:
         '200':
-          description: Resposta com status do serviço e exemplos de uso.
+          description: Successful Response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RootResponse'
-
   /status:
     get:
       tags:
-        - Bot & Navegador
+      - Bot & Navegador
       summary: Verificar Saúde do Bot e Navegador
-      description: Informa se o bot Playwright está em execução com sessão ativa e qual a URL atual no navegador.
+      description: Informa se o bot Playwright está em execução com sessão ativa e
+        qual a URL atual no navegador.
       operationId: check_status_status_get
       responses:
         '200':
-          description: Estado atual da instância do navegador e sessão.
+          description: Successful Response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/StatusResponse'
+  /abrir:
+    post:
+      tags:
+      - Bot & Navegador
+      summary: Abrir Processo na Tela e Retornar Todos os Dados (POST JSON)
+      description: "Fluxo completo em uma chamada:\n\n1. Inicializa/reaproveita o\
+        \ navegador Playwright.\n2. Pesquisa o número do processo no painel de processos.\n\
+        3. Localiza a **linha correta** na tabela e abre a tela de detalhe.\n4. Confirma\
+        \ que o detalhe carregou (barra de abas), expande as partes envolvidas\n \
+        \  e captura o HTML.\n5. Retorna o **extrato completo**: `dados` (JSON estruturado)\
+        \ e `extrato_texto`\n   (Markdown pronto para o prompt de um LLM), além das\
+        \ linhas brutas da busca.\n\nEnvie `extrato: false` para apenas abrir a tela\
+        \ sem extrair."
+      operationId: abrir_navegador_post_abrir_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AbrirRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbrirResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - Bot & Navegador
+      summary: Abrir Processo na Tela e Retornar Todos os Dados (GET Query String)
+      description: 'Versão GET de `/abrir`, com o mesmo fluxo completo (buscar → abrir
+        → extrair).
 
+
+        Exemplos:
+
+        - `/abrir?numero=1016074-12.2026.4.01.3307`
+
+        - `/abrir?numero=1016074-12.2026.4.01.3307&max_andamentos=10`
+
+        - `/abrir?numero=1016074-12.2026.4.01.3307&extrato=false` (só abre a tela)'
+      operationId: abrir_navegador_get_abrir_get
+      parameters:
+      - name: numero_processo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Número do processo a ser pesquisado e aberto na tela
+          title: Numero Processo
+        description: Número do processo a ser pesquisado e aberto na tela
+      - name: numero
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Número do processo (parâmetro alternativo)
+          title: Numero
+        description: Número do processo (parâmetro alternativo)
+      - name: termo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Termo de busca geral
+          title: Termo
+        description: Termo de busca geral
+      - name: headless
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Exibir janela visível (False por padrão)
+          default: false
+          title: Headless
+        description: Exibir janela visível (False por padrão)
+      - name: force_login
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Forçar novo login
+          default: false
+          title: Force Login
+        description: Forçar novo login
+      - name: extrato
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Extrair todos os dados do processo aberto
+          default: true
+          title: Extrato
+        description: Extrair todos os dados do processo aberto
+      - name: max_andamentos
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: Limite de andamentos no texto Markdown (0 = todos)
+          default: 0
+          title: Max Andamentos
+        description: Limite de andamentos no texto Markdown (0 = todos)
+      - name: expandir_partes
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Capturar nomes e documentos das partes envolvidas
+          default: true
+          title: Expandir Partes
+        description: Capturar nomes e documentos das partes envolvidas
+      - name: salvar_html
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Caminho opcional para salvar o HTML capturado
+          title: Salvar Html
+        description: Caminho opcional para salvar o HTML capturado
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbrirResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /buscar:
     post:
       tags:
-        - Busca de Processos
+      - Busca de Processos
       summary: Buscar Processos por Termo (POST JSON)
-      description: |
-        Recebe um termo de busca no corpo JSON da requisição (Número de Processo, Nome da Parte, Responsável, Código, Tribunal ou Parceiro).
-        Executa a navegação na aba ativa e retorna a lista de processos encontrados.
+      description: 'Recebe um termo de busca no corpo JSON da requisição (Número de
+        Processo, Nome da Parte, Responsável, Código, Tribunal ou Parceiro).
+
+
+        - Seleciona o filtro correspondente na interface do Juridiq.
+
+        - Digita o termo no campo de pesquisa e aciona o botão de busca.
+
+        - Retorna todos os processos judiciais resultantes encontrados na página.'
       operationId: buscar_processo_post_buscar_post
       requestBody:
         required: true
@@ -66,260 +214,982 @@ paths:
               $ref: '#/components/schemas/SearchRequest'
       responses:
         '200':
-          description: Busca realizada com sucesso. Retorna lista de processos.
+          description: Successful Response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SearchResponse'
         '400':
-          description: Parâmetro de busca inválido ou ausente.
+          description: Parâmetro de busca inválido ou ausente
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
-          description: Erro interno ao executar a automação no bot.
+          description: Erro interno ao executar automação no bot
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
     get:
       tags:
-        - Busca de Processos
+      - Busca de Processos
       summary: Buscar Processos por Termo (GET Query Params)
-      description: |
-        Endpoint HTTP GET alternativo para efetuar buscas enviando parâmetros via Query String na URL.
+      description: 'Endpoint HTTP GET alternativo para efetuar buscas enviando parâmetros
+        via Query String na URL.
+
+
+        ### Exemplos:
+
+        - `/buscar?nome=Sirleis%20Santos%20Santana`
+
+        - `/buscar?numero=0000603-15.2026.5.05.0611`
+
+        - `/buscar?responsavel=Denice%20Pinheiro`
+
+        - `/buscar?tribunal=TJBA`'
       operationId: buscar_processo_get_buscar_get
       parameters:
-        - name: numero
-          in: query
-          required: false
+      - name: numero
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Número do processo judicial
-          schema:
-            type: string
-            example: "0000603-15.2026.5.05.0611"
-        - name: nome
-          in: query
-          required: false
+          title: Numero
+        description: Número do processo judicial
+      - name: nome
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Nome da parte no filtro de Parte
-          schema:
-            type: string
-            example: "Sirleis Santos Santana"
-        - name: responsavel
-          in: query
-          required: false
+          title: Nome
+        description: Nome da parte no filtro de Parte
+      - name: responsavel
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Nome do responsável cadastrado
-          schema:
-            type: string
-            example: "Denice Pinheiro"
-        - name: codigo
-          in: query
-          required: false
+          title: Responsavel
+        description: Nome do responsável cadastrado
+      - name: codigo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Código interno do processo
-          schema:
-            type: string
-            example: "12345"
-        - name: tribunal
-          in: query
-          required: false
+          title: Codigo
+        description: Código interno do processo
+      - name: tribunal
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Nome ou sigla do tribunal
-          schema:
-            type: string
-            example: "TJBA"
-        - name: parceiro
-          in: query
-          required: false
+          title: Tribunal
+        description: Nome ou sigla do tribunal
+      - name: parceiro
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Nome do parceiro associado
-          schema:
-            type: string
-            example: "Nome do Parceiro"
-        - name: termo
-          in: query
-          required: false
+          title: Parceiro
+        description: Nome do parceiro associado
+      - name: termo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Termo de busca geral
-          schema:
-            type: string
-        - name: query
-          in: query
-          required: false
+          title: Termo
+        description: Termo de busca geral
+      - name: query
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
           description: Query de busca genérica
-          schema:
-            type: string
-        - name: headless
-          in: query
-          required: false
-          description: Exibir janela do navegador visível (False por padrão)
-          schema:
-            type: boolean
-            default: false
+          title: Query
+        description: Query de busca genérica
+      - name: headless
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Exibir janela visível (False por padrão)
+          default: false
+          title: Headless
+        description: Exibir janela visível (False por padrão)
       responses:
         '200':
-          description: Busca realizada com sucesso. Retorna lista de processos.
+          description: Successful Response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SearchResponse'
         '400':
-          description: Parâmetro de busca inválido ou ausente.
+          description: Parâmetro de busca inválido ou ausente
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
-          description: Erro interno ao executar a automação no bot.
+          description: Erro interno ao executar automação no bot
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /parse/publicacoes:
+    post:
+      tags:
+      - Parsers & Utilitários
+      summary: Parsear JSON de Publicações / Alertas
+      description: Recebe o payload bruto de publicações/DJEN do Juridiq e retorna
+        os dados limpos e estruturados.
+      operationId: parse_publicacoes_endpoint_parse_publicacoes_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Payload
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /parse/movimentacoes:
+    post:
+      tags:
+      - Parsers & Utilitários
+      summary: Parsear JSON de Movimentações
+      description: Recebe a lista bruta de movimentações do Juridiq e retorna os andamentos
+        limpos sem tags HTML.
+      operationId: parse_movimentacoes_endpoint_parse_movimentacoes_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              items:
+                additionalProperties: true
+                type: object
+              type: array
+              title: Payload
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /processo/extrato:
+    post:
+      tags:
+      - Extrato para IA
+      summary: Extrato Completo do Processo para IA (busca, abre e extrai)
+      description: "Executa o fluxo completo no navegador — pesquisa o número, abre\
+        \ a tela de detalhe\ne devolve **todos os dados relevantes do processo** em\
+        \ duas formas:\n\n- `dados`: JSON estruturado (identificação, partes, tribunal,\
+        \ classe, valor da causa,\n  monitoramento, mapa de abas e timeline completa\
+        \ de andamentos).\n- `extrato_texto`: Markdown compacto, pronto para ser colado\
+        \ no prompt de um LLM."
+      operationId: extrato_processo_processo_extrato_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExtratoRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - Extrato para IA
+      summary: Extrato Completo do Processo para IA (GET Query Params)
+      description: 'Versão GET de `/processo/extrato`. Ex: `/processo/extrato?numero=1016074-12.2026.4.01.3307`'
+      operationId: extrato_processo_get_processo_extrato_get
+      parameters:
+      - name: numero
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Número CNJ do processo
+          title: Numero
+        description: Número CNJ do processo
+      - name: max_andamentos
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: Limite de andamentos no texto (0 = todos)
+          default: 0
+          title: Max Andamentos
+        description: Limite de andamentos no texto (0 = todos)
+      - name: somente_texto
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Retornar apenas o Markdown
+          default: false
+          title: Somente Texto
+        description: Retornar apenas o Markdown
+      - name: headless
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Executar o navegador oculto
+          default: false
+          title: Headless
+        description: Executar o navegador oculto
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /processo/extrato-atual:
+    post:
+      tags:
+      - Extrato para IA
+      summary: Extrato do Processo Já Aberto na Tela
+      description: 'Não navega nada: apenas lê o HTML da aba atualmente aberta no
+        navegador e gera o extrato para IA.'
+      operationId: extrato_processo_atual_processo_extrato_atual_post
+      parameters:
+      - name: max_andamentos
+        in: query
+        required: false
+        schema:
+          type: integer
+          description: Limite de andamentos no texto (0 = todos)
+          default: 0
+          title: Max Andamentos
+        description: Limite de andamentos no texto (0 = todos)
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /parse/processo:
+    post:
+      tags:
+      - Extrato para IA
+      summary: Parsear HTML da Tela de Processo (offline)
+      description: Recebe o HTML bruto da página de detalhe do processo e devolve
+        o extrato estruturado + Markdown, sem abrir o navegador.
+      operationId: parse_processo_html_parse_processo_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExtratoHtmlRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /agente/identificar:
+    post:
+      tags:
+      - Agente (GPT Maker)
+      summary: Identificar o Processo da Pessoa (sem expor terceiros)
+      description: "Recebe o que a pessoa informou e responde **uma** de quatro coisas:\n\
+        \n- `identificado` — sobrou um único processo; devolve o número para chamar\
+        \ `/agente/andamentos`.\n- `ambiguo` — há mais de um candidato. Devolve **apenas\
+        \ a próxima pergunta a fazer**,\n  nunca a lista de processos encontrados.\n\
+        - `nao_encontrado` — nenhum processo bate com o que foi informado.\n- `sem_filtro`\
+        \ — nada foi informado.\n\nO resultado bruto da busca (que mistura processos\
+        \ de vários clientes) não sai daqui\nem nenhuma hipótese."
+      operationId: agente_identificar_agente_identificar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdentificarRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /agente/andamentos:
+    post:
+      tags:
+      - Agente (GPT Maker)
+      summary: Andamentos do Processo Já Identificado (sem andamentos internos)
+      description: 'Abre o processo e devolve a linha do tempo pronta para o agente
+        ler ao cliente.
 
+
+        Andamentos marcados como **''Somente interno''** são removidos antes de sair
+        — são
+
+        anotações do escritório, não conteúdo de cliente.
+
+
+        Chame apenas com um número vindo de `/agente/identificar` com status `identificado`,
+
+        ou informado integralmente pela própria pessoa.'
+      operationId: agente_andamentos_agente_andamentos_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AndamentosRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
 components:
   schemas:
-    SearchRequest:
-      type: object
-      title: SearchRequest
+    AbrirRequest:
       properties:
         numero_processo:
-          type: string
-          description: Número do processo judicial
-          example: "0000603-15.2026.5.05.0611"
-        nome:
-          type: string
-          description: Nome da parte no filtro de Parte
-          example: "Sirleis Santos Santana"
-        responsavel:
-          type: string
-          description: Nome do responsável cadastrado
-          example: "Denice Pinheiro"
-        codigo:
-          type: string
-          description: Código interno do processo
-          example: "12345"
-        tribunal:
-          type: string
-          description: Nome ou sigla do tribunal
-          example: "TJBA"
-        parceiro:
-          type: string
-          description: Nome do parceiro associado
-          example: "Nome do Parceiro"
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Numero Processo
+          description: Número do processo a ser pesquisado e aberto na tela
+          example: 1016074-12.2026.4.01.3307
+        numero:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Numero
+          description: Número do processo (parâmetro alternativo)
+          example: 1016074-12.2026.4.01.3307
         termo:
-          type: string
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Termo
           description: Termo de busca geral
-          example: "Sirleis Santos Santana"
-        query:
-          type: string
-          description: Query de busca genérica
-          example: "Sirleis Santos Santana"
         headless:
-          type: boolean
-          description: Exibir janela do navegador visível (False = visível, True = oculta)
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Headless
+          description: Exibir janela do navegador visível (False = visível na tela,
+            True = oculta)
           default: false
         force_login:
-          type: boolean
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Force Login
           description: Forçar renovação da sessão de login
           default: false
-
-    ProcessoItem:
+        extrato:
+          type: boolean
+          title: Extrato
+          description: Extrair todos os dados do processo aberto (JSON + texto para
+            IA)
+          default: true
+        max_andamentos:
+          type: integer
+          title: Max Andamentos
+          description: Limite de andamentos no texto Markdown (0 = todos)
+          default: 0
+        expandir_partes:
+          type: boolean
+          title: Expandir Partes
+          description: Clicar em 'partes envolvidas' para capturar nomes e documentos
+            das partes
+          default: true
+        salvar_html:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Salvar Html
+          description: Caminho opcional para salvar o HTML capturado da tela
+          example: pages/processo_open.html
       type: object
-      title: ProcessoItem
-      properties:
-        status:
-          type: string
-          description: Status ou identificação extraída do processo
-          example: "0000603-15.2026.5.05.0611"
-        partes:
-          type: string
-          description: Nome das partes envolvidas ou detalhes do polo
-          example: "Sirleis Santos Santana x Empresa Exemplo S.A."
-        ultima_movimentacao:
-          type: string
-          description: Última movimentação ou partes
-          example: "Juntada de Petição de Manifestação"
-        resumo:
-          type: string
-          description: Resumo tabular consolidado com dados do processo
-          example: "Processo: 0000603-15.2026.5.05.0611 | Partes: Sirleis Santos Santana"
-
-    SearchResponse:
-      type: object
-      title: SearchResponse
-      required:
-        - success
-        - query
-        - tipo_busca
-        - total_encontrados
-        - processos
+      title: AbrirRequest
+    AbrirResponse:
       properties:
         success:
           type: boolean
+          title: Success
+          description: Indica se o processo foi aberto (e extraído, quando solicitado)
+        message:
+          type: string
+          title: Message
+          description: Descrição do resultado do fluxo
+        etapa:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Etapa
+          description: 'Etapa alcançada: ''busca'', ''abertura'' ou ''extracao'''
+        numero_processo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Numero Processo
+          description: Número pesquisado
+        browser_active:
+          type: boolean
+          title: Browser Active
+          description: Se o navegador continua aberto
+        current_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Current Url
+          description: URL da tela aberta
+        total_encontrados:
+          type: integer
+          title: Total Encontrados
+          description: Quantidade de linhas retornadas pela busca
+          default: 0
+        resultados_busca:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Resultados Busca
+          description: Linhas brutas da tabela de resultados
+        dados:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Dados
+          description: Extrato estruturado do processo aberto
+        extrato_texto:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Extrato Texto
+          description: Extrato em Markdown, pronto para o prompt de um LLM
+        erro:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Erro
+          description: Motivo da falha, quando o fluxo não se completa
+      type: object
+      required:
+      - success
+      - message
+      - browser_active
+      title: AbrirResponse
+    AndamentosRequest:
+      properties:
+        numero_processo:
+          type: string
+          title: Numero Processo
+          description: Número CNJ completo do processo já identificado
+          example: 1016074-12.2026.4.01.3307
+        headless:
+          type: boolean
+          title: Headless
+          description: Executar o navegador oculto
+          default: true
+      type: object
+      required:
+      - numero_processo
+      title: AndamentosRequest
+    ErrorResponse:
+      properties:
+        detail:
+          type: string
+          title: Detail
+          description: Descrição detalhada da falha ou erro ocorrido
+          example: Forneça pelo menos um parâmetro válido para busca.
+      type: object
+      required:
+      - detail
+      title: ErrorResponse
+    ExtratoHtmlRequest:
+      properties:
+        html:
+          type: string
+          title: Html
+          description: HTML bruto da página de detalhe do processo (page.content()
+            do Playwright)
+        max_andamentos:
+          type: integer
+          title: Max Andamentos
+          description: Limite de andamentos no texto Markdown (0 = todos)
+          default: 0
+        somente_texto:
+          type: boolean
+          title: Somente Texto
+          description: Retornar apenas o texto Markdown do extrato
+          default: false
+      type: object
+      required:
+      - html
+      title: ExtratoHtmlRequest
+    ExtratoRequest:
+      properties:
+        numero_processo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Numero Processo
+          description: Número CNJ do processo a ser buscado, aberto e extraído
+          example: 1016074-12.2026.4.01.3307
+        max_andamentos:
+          type: integer
+          title: Max Andamentos
+          description: Limite de andamentos no texto Markdown (0 = todos)
+          default: 0
+        somente_texto:
+          type: boolean
+          title: Somente Texto
+          description: Retornar apenas o texto Markdown do extrato, sem o JSON estruturado
+          default: false
+        headless:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Headless
+          description: Executar o navegador oculto
+          default: false
+      type: object
+      title: ExtratoRequest
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    IdentificarRequest:
+      properties:
+        numero_processo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Numero Processo
+          description: Número CNJ, completo ou parcial
+          example: 1016074-12.2026.4.01.3307
+        nome:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Nome
+          description: Nome da parte informado pela pessoa
+          example: Marcos Vinicius
+        ano:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ano
+          description: Ano em que a ação começou
+          example: '2026'
+        tribunal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tribunal
+          description: Sigla do tribunal (TJBA, TRF1, TRT5) ou 'federal'/'estadual'/'trabalhista'
+          example: TRF1
+        headless:
+          type: boolean
+          title: Headless
+          description: Executar o navegador oculto
+          default: true
+      type: object
+      title: IdentificarRequest
+    ProcessoItem:
+      properties:
+        index:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Index
+          description: Posição da linha na tabela de resultados
+          example: '1'
+        numero_processo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Numero Processo
+          description: Número CNJ extraído da coluna 'Número do Processo'
+          example: 1016074-12.2026.4.01.3307
+        grau:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Grau
+          description: Instância exibida junto ao número
+          example: 1º Grau
+        partes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Partes
+          description: Partes envolvidas (texto da coluna 'Partes', abreviado pela
+            interface)
+          example: Marcos Vinicius da R... X União Federal
+        ultima_movimentacao:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ultima Movimentacao
+          description: Conteúdo da coluna 'Última Movimentação'
+          example: 14/08/2026
+        status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+          description: Situação do processo
+          example: Ativo
+        responsaveis:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Responsaveis
+          description: Responsável pelo processo (nome completo, resolvido a partir
+            das iniciais do avatar)
+          example: LELIS ADVOCACIA
+        etiquetas:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Etiquetas
+          description: Etiquetas aplicadas à linha
+          example: '-'
+        tribunal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tribunal
+          description: Tribunal, quando a coluna estiver visível na grade
+        codigo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Codigo
+          description: Código interno, quando a coluna estiver visível na grade
+        valor_causa:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Valor Causa
+          description: Valor da causa, quando a coluna estiver visível na grade
+        monitoramento:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Monitoramento
+          description: Selo de monitoramento da linha
+          example: Processo validado e atualmente sob monitoramento ativo no sistema
+        resumo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Resumo
+          description: Resumo rotulado consolidado da linha
+          example: 'Processo: 1016074-12.2026.4.01.3307 | Grau: 1º Grau | Partes:
+            Marcos Vinicius da R... X União Federal'
+      type: object
+      title: ProcessoItem
+    RootResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+          example: online
+        service:
+          type: string
+          title: Service
+          example: Juridiq Bot API
+        docs_url:
+          type: string
+          title: Docs Url
+          example: /docs
+        usage_example:
+          additionalProperties: true
+          type: object
+          title: Usage Example
+          description: Exemplos práticos de chamadas HTTP para os endpoints da API
+      type: object
+      required:
+      - status
+      - service
+      - docs_url
+      - usage_example
+      title: RootResponse
+    SearchRequest:
+      properties:
+        numero_processo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Numero Processo
+          description: Número do processo judicial
+          example: 0000603-15.2026.5.05.0611
+        nome:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Nome
+          description: Nome da parte no filtro de Parte
+          example: Sirleis Santos Santana
+        responsavel:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Responsavel
+          description: Nome do responsável cadastrado
+          example: Denice Pinheiro
+        codigo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Codigo
+          description: Código interno do processo
+          example: '12345'
+        tribunal:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tribunal
+          description: Nome ou sigla do tribunal
+          example: TJBA
+        parceiro:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Parceiro
+          description: Nome do parceiro associado
+          example: Nome do Parceiro
+        termo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Termo
+          description: Termo de busca geral
+          example: Sirleis Santos Santana
+        query:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Query
+          description: Query de busca genérica
+          example: Sirleis Santos Santana
+        headless:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Headless
+          description: Exibir janela do navegador visível (False = visível na tela,
+            True = oculta)
+          default: false
+        force_login:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Force Login
+          description: Forçar renovação da sessão de login
+          default: false
+      type: object
+      title: SearchRequest
+    SearchResponse:
+      properties:
+        success:
+          type: boolean
+          title: Success
           description: Indica se a busca foi realizada com sucesso
           example: true
         query:
           type: string
+          title: Query
           description: Termo utilizado para executar a busca
-          example: "Sirleis Santos Santana"
+          example: Sirleis Santos Santana
         tipo_busca:
           type: string
-          description: Tipo de filtro selecionado ou detectado ('parte', 'responsavel', 'codigo', 'tribunal', 'parceiro', 'autodetect')
-          example: "parte"
+          title: Tipo Busca
+          description: Tipo de filtro selecionado ou detectado ('parte', 'responsavel',
+            'codigo', 'tribunal', 'parceiro', 'autodetect')
+          example: parte
         total_encontrados:
           type: integer
+          title: Total Encontrados
           description: Quantidade total de processos encontrados na tabela
           example: 1
         processos:
-          type: array
           items:
             $ref: '#/components/schemas/ProcessoItem'
-
-    StatusResponse:
+          type: array
+          title: Processos
+          description: Lista dos processos encontrados
       type: object
-      title: StatusResponse
       required:
-        - status
-        - browser_active
+      - success
+      - query
+      - tipo_busca
+      - total_encontrados
+      - processos
+      title: SearchResponse
+    StatusResponse:
       properties:
         status:
           type: string
+          title: Status
           description: Status de saúde da API
-          example: "ok"
+          example: ok
         browser_active:
           type: boolean
+          title: Browser Active
           description: Indica se a instância do navegador Playwright está ativa
           example: true
         current_url:
-          type: string
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Current Url
           description: URL ativa na aba aberta do navegador
-          example: "https://dashboard.juridiq.com.br/law-suits"
-
-    RootResponse:
+          example: https://dashboard.juridiq.com.br/law-suits
       type: object
-      title: RootResponse
       required:
-        - status
-        - service
-        - docs_url
-        - usage_example
+      - status
+      - browser_active
+      title: StatusResponse
+    ValidationError:
       properties:
-        status:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
           type: string
-          example: "online"
-        service:
+          title: Message
+        type:
           type: string
-          example: "Juridiq Bot API"
-        docs_url:
-          type: string
-          example: "/docs"
-        usage_example:
+          title: Error Type
+        input:
+          title: Input
+        ctx:
           type: object
-
-    ErrorResponse:
+          title: Context
       type: object
-      title: ErrorResponse
       required:
-        - detail
-      properties:
-        detail:
-          type: string
-          description: Descrição detalhada da falha ou erro ocorrido
-          example: "Forneça pelo menos um parâmetro válido para busca."
+      - loc
+      - msg
+      - type
+      title: ValidationError
+tags:
+- name: Geral
+  description: Endpoints de boas-vindas, informações do serviço e links para documentação
+    interativa.
+- name: Bot & Navegador
+  description: Endpoints de monitoramento de saúde do Playwright e estado da sessão.
+- name: Busca de Processos
+  description: Endpoints HTTP GET e POST para consultar processos judiciais por Nome,
+    Número, Responsável, Código, Tribunal ou Parceiro.
+- name: Extrato para IA
+  description: Extração completa dos dados da tela de um processo aberto, em JSON
+    estruturado + texto Markdown pronto para o prompt de um LLM.
+- name: Agente (GPT Maker)
+  description: Endpoints enxutos para agentes no-code (GPT Maker, n8n, Typebot). Diferente
+    de /buscar e /abrir, estes NUNCA devolvem dados de processos de terceiros nem
+    andamentos internos — a regra de privacidade é aplicada no servidor, não no prompt.

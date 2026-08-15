@@ -1,0 +1,307 @@
+{
+  "sucesso": true,
+  "fonte": {
+    "sistema": "Juridiq",
+    "tela": "Detalhe do processo",
+    "titulo_pagina": "Processo | Juridiq"
+  },
+  "processo": {
+    "numero_cnj": "1016074-12.2026.4.01.3307",
+    "identificador_unico": "aa8f05f6",
+    "status": "Processo Ativo",
+    "grau_principal": "1º Grau",
+    "graus": [
+      "1º Grau"
+    ],
+    "monitoramento": {
+      "ativo": true,
+      "descricao": "Processo validado e atualmente sob monitoramento ativo no sistema"
+    },
+    "titulo": "Marcos Vinicius da Rocha Bezerra × União Federal",
+    "polo_ativo": "Marcos Vinicius da Rocha Bezerra",
+    "polo_passivo": "União Federal",
+    "assunto": "Devolução de contribuições previdenciárias pagas além do teto",
+    "classe_judicial": {
+      "texto": "Procedimento do juizado especial cível (436)",
+      "descricao": "Procedimento do juizado especial cível",
+      "codigo": "436"
+    },
+    "tribunal": "Tribunal Regional Federal da 1ª Região",
+    "total_partes": 2,
+    "partes_texto": "2 partes",
+    "partes_detalhadas": [],
+    "valor_causa": {
+      "texto": "R$ 2.276,09",
+      "valor": 2276.09,
+      "moeda": "BRL"
+    }
+  },
+  "abas": [
+    {
+      "id": "movements",
+      "titulo": "Andamentos",
+      "ativa": true,
+      "carregada": true,
+      "tamanho_conteudo": 1089
+    },
+    {
+      "id": "publications",
+      "titulo": "Publicações",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    },
+    {
+      "id": "attachments",
+      "titulo": "Apensos",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    },
+    {
+      "id": "history",
+      "titulo": "Histórico",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    },
+    {
+      "id": "finance",
+      "titulo": "Financeiro",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    },
+    {
+      "id": "tasks",
+      "titulo": "Tarefas",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    },
+    {
+      "id": "events-audiences",
+      "titulo": "Eventos e Audiências",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    },
+    {
+      "id": "consultings",
+      "titulo": "CRM",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    },
+    {
+      "id": "details",
+      "titulo": "Detalhes",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    },
+    {
+      "id": "files",
+      "titulo": "Arquivos",
+      "ativa": false,
+      "carregada": false,
+      "tamanho_conteudo": 0
+    }
+  ],
+  "andamentos": {
+    "total": 14,
+    "primeiro_iso": "2026-07-10",
+    "ultimo_iso": "2026-08-14",
+    "manuais": 2,
+    "do_tribunal": 12,
+    "somente_internos": 2,
+    "itens": [
+      {
+        "ordem": 1,
+        "data": "14/08/2026",
+        "data_iso": "2026-08-14",
+        "hora": "13:44",
+        "datahora_iso": "2026-08-14T13:44:00",
+        "ha": "7h",
+        "instancia": "1º Grau",
+        "conteudo": "MONITORAMENTO REALIZADO\nANDAMENTO ENVIADO PARA ANÁLISE",
+        "origem": "Manual",
+        "criado_por": "Ana Luísa Araújo",
+        "somente_interno": true
+      },
+      {
+        "ordem": 2,
+        "data": "13/08/2026",
+        "data_iso": "2026-08-13",
+        "hora": "16:27",
+        "datahora_iso": "2026-08-13T16:27:00",
+        "ha": "1 dia",
+        "instancia": "1º Grau",
+        "conteudo": "Juntada de Certidão",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 3,
+        "data": "13/08/2026",
+        "data_iso": "2026-08-13",
+        "hora": "16:27",
+        "datahora_iso": "2026-08-13T16:27:00",
+        "ha": "1 dia",
+        "instancia": "1º Grau",
+        "conteudo": "Ato ordinatório praticado",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 4,
+        "data": "13/08/2026",
+        "data_iso": "2026-08-13",
+        "hora": "16:27",
+        "datahora_iso": "2026-08-13T16:27:00",
+        "ha": "1 dia",
+        "instancia": "1º Grau",
+        "conteudo": "Expedição de Publicação ao Diário de Justiça Eletrônico Nacional.",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 5,
+        "data": "12/08/2026",
+        "data_iso": "2026-08-12",
+        "hora": "16:51",
+        "datahora_iso": "2026-08-12T16:51:00",
+        "ha": "2 dias",
+        "instancia": "1º Grau",
+        "conteudo": "MONITORAMENTO REALIZADO\nANDAMENTO ENVIADO PARA ANÁLISE",
+        "origem": "Manual",
+        "criado_por": "Ana Luísa Araújo",
+        "somente_interno": true
+      },
+      {
+        "ordem": 6,
+        "data": "23/07/2026",
+        "data_iso": "2026-07-23",
+        "hora": "13:42",
+        "datahora_iso": "2026-07-23T13:42:00",
+        "ha": "22 dias",
+        "instancia": "1º Grau",
+        "conteudo": "Juntada de contestação",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 7,
+        "data": "16/07/2026",
+        "data_iso": "2026-07-16",
+        "hora": "10:55",
+        "datahora_iso": "2026-07-16T10:55:00",
+        "ha": "29 dias",
+        "instancia": "1º Grau",
+        "conteudo": "Expedida/certificada a citação eletrônica",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 8,
+        "data": "16/07/2026",
+        "data_iso": "2026-07-16",
+        "hora": "10:55",
+        "datahora_iso": "2026-07-16T10:55:00",
+        "ha": "29 dias",
+        "instancia": "1º Grau",
+        "conteudo": "Expedição de Outros documentos.",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 9,
+        "data": "13/07/2026",
+        "data_iso": "2026-07-13",
+        "hora": "12:43",
+        "datahora_iso": "2026-07-13T12:43:00",
+        "ha": "1 mês",
+        "instancia": "1º Grau",
+        "conteudo": "Remetidos os Autos (em diligência) da Distribuição ao Juizado Especial Cível e Criminal Adjunto à 2ª Vara Federal da SSJ de Vitória da Conquista-BA",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 10,
+        "data": "13/07/2026",
+        "data_iso": "2026-07-13",
+        "hora": "12:43",
+        "datahora_iso": "2026-07-13T12:43:00",
+        "ha": "1 mês",
+        "instancia": "1º Grau",
+        "conteudo": "Juntada de Informação de Prevenção",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 11,
+        "data": "10/07/2026",
+        "data_iso": "2026-07-10",
+        "hora": "15:26",
+        "datahora_iso": "2026-07-10T15:26:00",
+        "ha": "1 mês",
+        "instancia": "1º Grau",
+        "conteudo": "Juntada de Certidão",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 12,
+        "data": "10/07/2026",
+        "data_iso": "2026-07-10",
+        "hora": "15:26",
+        "datahora_iso": "2026-07-10T15:26:00",
+        "ha": "1 mês",
+        "instancia": "1º Grau",
+        "conteudo": "Recebido pelo Distribuidor",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 13,
+        "data": "10/07/2026",
+        "data_iso": "2026-07-10",
+        "hora": "15:26",
+        "datahora_iso": "2026-07-10T15:26:00",
+        "ha": "1 mês",
+        "instancia": "1º Grau",
+        "conteudo": "Autos incluídos no Juízo 100% Digital",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      },
+      {
+        "ordem": 14,
+        "data": "10/07/2026",
+        "data_iso": "2026-07-10",
+        "hora": "15:26",
+        "datahora_iso": "2026-07-10T15:26:00",
+        "ha": "1 mês",
+        "instancia": "1º Grau",
+        "conteudo": "Distribuído por sorteio",
+        "origem": "Tribunal",
+        "criado_por": null,
+        "somente_interno": false
+      }
+    ]
+  },
+  "avisos": [
+    "O processo tem 2 parte(s), mas o detalhamento (nomes/documentos) não estava aberto no HTML capturado — é preciso clicar em 'partes envolvidas' antes de capturar.",
+    "Abas não renderizadas no HTML capturado (exigem clique para carregar): Publicações, Apensos, Histórico, Financeiro, Tarefas, Eventos e Audiências, CRM, Detalhes, Arquivos"
+  ]
+}
